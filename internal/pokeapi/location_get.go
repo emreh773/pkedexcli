@@ -7,7 +7,7 @@ import (
 )
 
 func (c *Client) GetAreaPokemon(areaName string) (AreaPokemon, error) {
-	fullURL := "https://pokeapi.co/api/v2/location-area/" + areaName
+	fullURL := baseURL + "/location-area/" + areaName
 
 	if body, exists := c.cache.Get(fullURL); exists {
 		apok := AreaPokemon{}
@@ -42,4 +42,42 @@ func (c *Client) GetAreaPokemon(areaName string) (AreaPokemon, error) {
 	}
 
 	return apok, nil
+}
+
+func (c *Client) GetPokemonInfo(pokemonName string) (Pokemon, error) {
+	fullURL := baseURL + "/pokemon/" + pokemonName
+
+	if body, exists := c.cache.Get(fullURL); exists {
+		pok := Pokemon{}
+		err := json.Unmarshal(body, &pok)
+		if err != nil {
+			return Pokemon{}, err
+		}
+		return pok, nil
+	}
+
+	res, err := c.httpClient.Get(fullURL)
+	if err != nil {
+		return Pokemon{}, err
+	}
+	defer res.Body.Close()
+
+	if res.StatusCode > 399 {
+		return Pokemon{}, fmt.Errorf("bad status code: %v", res.StatusCode)
+	}
+
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		return Pokemon{}, err
+	}
+
+	c.cache.Add(fullURL, body)
+
+	pok := Pokemon{}
+	err = json.Unmarshal(body, &pok)
+	if err != nil {
+		return Pokemon{}, err
+	}
+
+	return pok, nil
 }

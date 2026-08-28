@@ -14,6 +14,7 @@ type config struct {
 	nextMap       string
 	prevMap       string
 	pokeapiClient pokeapi.Client
+	pokedex       map[string]pokeapi.Pokemon
 }
 
 func startRepl(cfg *config) {
@@ -82,6 +83,21 @@ func getCommands() map[string]cliCommand {
 			name:        "explore",
 			description: "Lists pokemon in given area",
 			callback:    commandExplore,
+		},
+		"catch": {
+			name:        "catch",
+			description: "Attempts to catch a pokemon",
+			callback:    commandCatch,
+		},
+		"inspect": {
+			name:        "inspect",
+			description: "Inspects a pokemon",
+			callback:    commandInspect,
+		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "Lists all caught pokemon",
+			callback:    commandPokedex,
 		},
 	}
 }
